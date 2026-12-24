@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10051f">
+<title>Username Casino</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:auto;overflow-anchor:none}
+body{margin:0;background:#090511;color:#fff;font-family:Arial,sans-serif;overflow-anchor:none}
+button{cursor:pointer;font:inherit;color:white;border:0}
+.app{max-width:1100px;margin:auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:#c66aff}
+.logo span{color:white}
+.balance{background:#1b0c2d;border:1px solid #7623b8;padding:12px 18px;border-radius:18px;font-weight:bold}
+.hero{position:relative;overflow:hidden;padding:35px;border:1px solid #8c27d6;border-radius:24px;background:radial-gradient(circle at 80% 50%,#7620c9 0,#30104f 35%,#160b25 75%);margin-bottom:25px}
+.hero h1{font-size:clamp(26px,5vw,42px);margin:0 0 12px}
+.hero p{color:#d9b9f4;font-size:17px}
+.hero-art{position:absolute;right:25px;bottom:-20px;font-size:130px;filter:drop-shadow(0 0 25px #b62cff)}
+.btn{background:linear-gradient(110deg,#9b18ef,#6200c9);padding:13px 20px;border-radius:14px;font-weight:bold;box-shadow:0 5px 22px #8b19d655}
+.btn:active{transform:scale(.97)}
+.section-title{font-size:23px;margin:28px 0 15px}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.game{position:relative;min-height:175px;padding:18px;border-radius:20px;border:1px solid #59218a;background:linear-gradient(145deg,#241039,#10091c);overflow:hidden}
+.game-art{font-size:64px;filter:drop-shadow(0 0 16px #9e36ff);margin-bottom:8px}
+.game h3{margin:5px 0;font-size:19px}
+.game p{font-size:13px;color:#c5afd8;min-height:32px}
+.game .btn{padding:10px 15px;font-size:13px}
+.game:hover{border-color:#c15aff;transform:translateY(-2px)}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.panel{background:#180d27;border:1px solid #512078;border-radius:20px;padding:18px}
+.bonus{display:flex;align-items:center;gap:18px}
+.bonus-art{font-size:70px}
+.bonus h3{margin:0 0 8px}
+.muted{color:#bda9d0;font-size:14px}
+.leader{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #38234b}
+.leader:last-child{border:0}
+nav{display:flex;justify-content:space-around;gap:5px;margin-top:22px;padding:12px 5px;background:#170c25;border:1px solid #54227b;border-radius:20px;position:sticky;bottom:8px;z-index:3}
+nav button{background:transparent;color:#c9b1df;font-size:12px;padding:8px 10px;border-radius:12px}
+nav button.active{background:#6320a0;color:white}
+.page{display:none}
+.page.active{display:block}
+.case-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.case{background:#211032;border:1px solid #673096;border-radius:17px;padding:16px;text-align:center}
+.case-art{font-size:55px}
+.case button{margin-top:10px}
+.item{padding:13px;background:#251239;border:1px solid #482365;border-radius:13px;margin:9px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.item-info{min-width:0;flex:1}
+.item-name{font-weight:bold;font-size:15px;overflow-wrap:anywhere}
+.item-price{font-size:12px;color:#bda9d0;margin-top:5px}
+.sell-btn{background:linear-gradient(110deg,#168b5b,#08613d);padding:10px 14px;border-radius:11px;font-weight:bold;font-size:13px;white-space:nowrap}
+.sell-btn:active{transform:scale(.96)}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#1b0d2b;border:1px solid #a13be4;border-radius:22px;padding:25px;text-align:center;width:min(360px,100%);overflow:hidden}
+.modal-art{font-size:85px}
+.modal-box h2{color:#d38aff}
+.close{background:#39204e;padding:10px 18px;border-radius:12px;margin-top:10px}
+.game-panel{background:linear-gradient(145deg,#211032,#12091d);border:1px solid #673096;border-radius:20px;padding:18px;margin-top:15px}
+.game-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.game-controls label{display:flex;flex-direction:column;gap:7px;color:#cdb5df;font-size:13px;flex:1;min-width:110px}
+.game-controls input,.game-controls select{width:100%;padding:12px;background:#10081a;color:white;border:1px solid #7136a0;border-radius:11px;font-size:16px}
+.game-status{text-align:center;font-size:19px;font-weight:bold;margin:18px 0;color:#e2baff}
+.mine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:440px;margin:20px auto}
+.mine-cell{aspect-ratio:1;background:linear-gradient(145deg,#49206b,#261039);border:1px solid #9b4bd0;border-radius:12px;font-size:clamp(20px,5vw,30px);font-weight:bold;transition:.15s}
+.mine-cell:disabled{cursor:default;opacity:1}
+.mine-cell.safe{background:linear-gradient(145deg,#087c55,#06452f);border-color:#27d99b}
+.mine-cell.bomb{background:linear-gradient(145deg,#a51c43,#571027);border-color:#ff4778}
+.mine-cell:not(:disabled):active{transform:scale(.94)}
+.game-stats{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap;text-align:center;margin:15px 0}
+.game-stats div{background:#160b24;border:1px solid #512078;border-radius:12px;padding:12px;flex:1;min-width:90px}
+.game-stats small{display:block;color:#bda9d0;margin-bottom:6px}
+.game-stats b{font-size:19px}
+.game-actions{display:flex;gap:10px;flex-wrap:wrap}
+.game-actions button{flex:1;min-width:120px}
+.secondary-btn{background:#39204e;padding:13px 18px;border-radius:14px;font-weight:bold}
+.rocket-stage{height:220px;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#42176b,#150a25 65%);border:1px solid #673096;display:flex;align-items:center;justify-content:center;margin:18px 0}
+.rocket-icon{font-size:75px;filter:drop-shadow(0 0 18px #bd62ff);transition:transform .1s}
+.rocket-icon.flying{animation:rocketFly .5s infinite alternate}
+@keyframes rocketFly{from{transform:translateY(8px) rotate(-8deg)}to{transform:translateY(-15px) rotate(8deg)}}
+.multiplier{font-size:42px;font-weight:900;color:#d58cff;text-align:center}
+.back-btn{background:#39204e;padding:10px 15px;border-radius:12px;margin-bottom:10px}
+.case-art.rolling{animation:caseRoll .18s infinite alternate}
+@keyframes caseRoll{from{transform:rotate(-12deg) scale(.9)}to{transform:rotate(12deg) scale(1.15)}}
+.rolling-name{font-size:20px;font-weight:bold;min-height:30px;color:#e1b5ff}
+@media(max-width:650px){
+ .app{padding:12px}
+ .games{grid-template-columns:repeat(2,1fr);gap:10px}
+ .game{padding:13px;min-height:165px}
+ .game-art{font-size:48px}
+ .bottom-grid{grid-template-columns:1fr}
+ .case-list{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:24px 18px}
+ .hero-art{font-size:75px;right:8px;opacity:.55}
+ .logo{font-size:21px}
+ nav button{font-size:10px;padding:8px 5px}
+ .mine-grid{gap:5px}
+ .mine-cell{border-radius:8px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+<header>
+ <div class="logo">♛ <span>USERNAME</span><br>CASINO</div>
+ <div class="balance">🪙 <span id="balance">10 000</span></div>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="hero">
+  <div style="position:relative;z-index:1;max-width:65%">
+   <h1>Добро пожаловать в Username Casino!</h1>
+   <p>Открывай кейсы. Собирай редкие username. Играй и побеждай!</p>
+   <button class="btn" onclick="showPage('cases')">Начать игру →</button>
+  </div>
+  <div class="hero-art">💎</div>
+ </div>
+
+ <h2 class="section-title">Игровые разделы</h2>
+ <div class="games">
+  <div class="game"><div class="game-art">🎁</div><h3>Кейсы</h3><p>Открывай кейсы и получай предметы.</p><button class="btn" onclick="showPage('cases')">Открыть →</button></div>
+  <div class="game"><div class="game-art">💣</div><h3>Мины</h3><p>Ищи безопасные ячейки.</p><button class="btn" onclick="play('Мины')">Играть →</button></div>
+  <div class="game"><div class="game-art">🚀</div><h3>Ракета</h3><p>Поймай высокий коэффициент.</p><button class="btn" onclick="play('Ракета')">Играть →</button></div>
+  <div class="game"><div class="game-art">⚡</div><h3>Апгрейд</h3><p>Улучшай свои предметы.</p><button class="btn" onclick="play('Апгрейд')">Улучшить →</button></div>
+  <div class="game"><div class="game-art">🃏</div><h3>Блэкджек</h3><p>Попробуй набрать 21 очко.</p><button class="btn" onclick="play('Блэкджек')">Играть →</button></div>
+  <div class="game"><div class="game-art">👑</div><h3>Коллекция</h3><p>Собирай редкие предметы.</p><button class="btn" onclick="showPage('inventory')">Открыть →</button></div>
+ </div>
+
+ <div class="bottom-grid">
+  <div class="panel bonus">
+   <div class="bonus-art">🎀</div>
+   <div><h3>Ежедневный бонус</h3><p class="muted">Забирай награду каждый день!</p><button class="btn" onclick="daily()">Забрать +500</button></div>
+  </div>
+  <div class="panel">
+   <h3>🏆 Топ игроков</h3>
+   <div class="leader"><span>🥇 LegendUser</span><b>1 250 000</b></div>
+   <div class="leader"><span>🥈 CryptoKing</span><b>980 000</b></div>
+   <div class="leader"><span>🥉 UsernameBoss</span><b>720 000</b></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="cases">
+ <h2 class="section-title">🎁 Кейсы</h2>
+ <p class="muted">Выбирай кейс и получай случайный игровой предмет.</p>
+ <div class="case-list" id="caseList"></div>
+</section>
+
+<section class="page" id="mines">
+ <button class="back-btn" onclick="showPage('home')">← Назад</button>
+ <h2 class="section-title">💣 Мины</h2>
+ <p class="muted">Выбери количество мин, поставь ставку и открывай безопасные ячейки. Забирай выигрыш до того, как попадёшь на мину!</p>
+ <div class="game-panel">
+  <div class="game-controls">
+   <label>Ставка монет<input id="mineBet" type="number" min="1" value="100"></label>
+   <label>Количество мин
+    <select id="mineCount">
+     <option value="3">3 мины</option>
+     <option value="5" selected>5 мин</option>
+     <option value="7">7 мин</option>
+     <option value="10">10 мин</option>
+     <option value="15">15 мин</option>
+     <option value="20">20 мин</option>
+    </select>
+   </label>
+  </div>
+  <div class="game-stats">
+   <div><small>Ставка</small><b id="mineBetView">100</b></div>
+   <div><small>Множитель</small><b id="mineMultiplier">x1.00</b></div>
+   <div><small>Выигрыш</small><b id="mineWin">100</b></div>
+  </div>
+  <div class="game-status" id="mineStatus">Нажми «Начать игру»</div>
+  <div class="mine-grid" id="mineGrid"></div>
+  <div class="game-actions">
+   <button class="btn" id="mineStart" onclick="startMines()">Начать игру</button>
+   <button class="secondary-btn" id="mineCashout" onclick="cashoutMines()" disabled>Забрать выигрыш</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="rocket">
+ <button class="back-btn" onclick="showPage('home')">← Назад</button>
+ <h2 class="section-title">🚀 Ракета</h2>
+ <p class="muted">Запусти ракету, следи за множителем и успей забрать выигрыш до её падения!</p>
+ <div class="game-panel">
+  <div class="game-controls">
+   <label>Ставка монет<input id="rocketBet" type="number" min="1" value="100"></label>
+  </div>
+  <div class="rocket-stage"><div class="rocket-icon" id="rocketIcon">🚀</div></div>
+  <div class="multiplier" id="rocketMultiplier">x1.00</div>
+  <div class="game-status" id="rocketStatus">Ожидание запуска</div>
+  <div class="game-stats">
+   <div><small>Ставка</small><b id="rocketBetView">100</b></div>
+   <div><small>Текущий выигрыш</small><b id="rocketWin">100</b></div>
+  </div>
+  <div class="game-actions">
+   <button class="btn" id="rocketStart" onclick="startRocket()">🚀 Запустить</button>
+   <button class="secondary-btn" id="rocketCashout" onclick="cashoutRocket()" disabled>Забрать выигрыш</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="inventory">
+ <h2 class="section-title">👑 Моя коллекция</h2>
+ <p class="muted">Продавай ненужные юзернеймы и получай монеты на баланс.</p>
+ <div id="inventoryList" class="panel">Пока коллекция пуста. Открой первый кейс!</div>
+</section>
+
+<section class="page" id="rating">
+ <h2 class="section-title">🏆 Рейтинг игроков</h2>
+ <div class="panel">
+  <div class="leader"><span>🥇 LegendUser</span><b>1 250 000</b></div>
+  <div class="leader"><span>🥈 CryptoKing</span><b>980 000</b></div>
+  <div class="leader"><span>🥉 UsernameBoss</span><b>720 000</b></div>
+  <div class="leader"><span>4. Player228</span><b id="myScore">10 000</b></div>
+ </div>
+</section>
+
+<section class="page" id="profile">
+ <h2 class="section-title">👤 Профиль</h2>
+ <div class="panel">
+  <h2>Player228</h2>
+  <p class="muted">Твой игровой профиль</p>
+  <p>Баланс: 🪙 <b id="profileBalance">10 000</b></p>
+  <p>Предметов: <b id="itemCount">0</b></p>
+ </div>
+</section>
+
+<section class="page" id="settings">
+ <h2 class="section-title">⚙️ Настройки</h2>
+ <div class="panel"><p>Username Casino</p><p class="muted">Демонстрационная версия Mini App.</p></div>
+</section>
+</main>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">⌂<br>Главная</button>
+ <button onclick="showPage('inventory',this)">♛<br>Инвентарь</button>
+ <button onclick="showPage('rating',this)">🏆<br>Рейтинг</button>
+ <button onclick="showPage('profile',this)">●<br>Профиль</button>
+ <button onclick="showPage('settings',this)">⚙<br>Ещё</button>
+</nav>
+</div>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <div class="modal-art" id="modalArt">🎁</div>
+  <h2 id="modalTitle">Поздравляем!</h2>
+  <p id="modalText"></p>
+  <button class="close" onclick="closeModal()">Продолжить</button>
+ </div>
+</div>
+
+<script>
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("usernameCasinoSave")||"{}");
+  return {
+   balance:Number.isFinite(saved.balance)?saved.balance:10000,
+   inventory:Array.isArray(saved.inventory)?saved.inventory:[],
+   dailyDate:saved.dailyDate||""
+  };
+ }catch(e){
+  return {balance:10000,inventory:[],dailyDate:""};
+ }
+}
+
+const savedData=loadData();
+let balance=savedData.balance;
+let inventory=savedData.inventory;
+let dailyDate=savedData.dailyDate;
+
+function saveData(){
+ localStorage.setItem("usernameCasinoSave",JSON.stringify({balance,inventory,dailyDate}));
+}
+
+const cases=[
+ ["Стартовый",100],["Бронзовый",250],["Серебряный",500],
+ ["Золотой",1000],["Платиновый",2000],["Алмазный",3500],
+ ["Королевский",5000],["Фиолетовый",7500],["Элитный",10000],
+ ["Легендарный",15000],["Кристальный",20000],["Тёмный",25000],
+ ["Огненный",30000],["Ледяной",35000],["Звёздный",40000],
+ ["Мистический",50000],["Императорский",60000],["Драконий",70000],
+ ["Небесный",80000],["Теневой",90000],["Рубиновый",100000],
+ ["Сапфировый",125000],["Изумрудный",150000],["Солнечный",175000],
+ ["Лунный",200000],["Космический",250000],["Божественный",300000],
+ ["Секретный",400000],["Эксклюзивный",500000],["ULTIMATE",1000000]
+];
+
+const usernames=[
+ "@darklegend","@purpleking","@ghost_user","@crypto_star",
+ "@moonlight","@vip_master","@shadowx","@goldenname",
+ "@diamond_777","@ultra_user","@nightwolf","@royalname"
+];
+
+function updateBalance(){
+ document.getElementById("balance").textContent=balance.toLocaleString("ru-RU");
+ document.getElementById("profileBalance").textContent=balance.toLocaleString("ru-RU");
+ document.getElementById("myScore").textContent=balance.toLocaleString("ru-RU");
+ document.getElementById("itemCount").textContent=inventory.length;
+ saveData();
+}
+
+let currentPage="home";
+
+function showPage(id,button){
+ const oldScroll=window.scrollY;
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const target=document.getElementById(id);
+ if(!target)return;
+ target.classList.add("active");
+ currentPage=id;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ else if(id==="home")document.querySelectorAll("nav button")[0].classList.add("active");
+ renderInventory();
+ requestAnimationFrame(()=>{
+  window.scrollTo({top:oldScroll,left:0,behavior:"instant"});
+  requestAnimationFrame(()=>window.scrollTo({top:oldScroll,left:0,behavior:"instant"}));
+ });
+}
+
+/* Кейсы и анимация */
+function renderCases(){
+ const list=document.getElementById("caseList");
+ list.innerHTML="";
+ cases.forEach((c,i)=>{
+  const div=document.createElement("div");
+  div.className="case";
+  div.innerHTML=`
+   <div class="case-art">🎁</div>
+   <h3>${c[0]}</h3>
+   <p class="muted">${c[1].toLocaleString("ru-RU")} монет</p>
+   <button class="btn" onclick="openCase(${i})">Открыть</button>`;
+  list.appendChild(div);
+ });
+}
+
+let caseAnimation=null;
+
+function getSellPrice(casePrice){
+ // Предметы из более дорогих кейсов имеют более высокую цену продажи.
+ const percent=0.35+Math.random()*0.45;
+ return Math.max(10,Math.floor(casePrice*percent));
+}
+
+function openCase(i){
+ if(caseAnimation)return;
+ const cost=cases[i][1];
+
+ if(balance<cost){
+  showModal("⛔","Недостаточно монет","Попробуй выбрать кейс дешевле.");
+  return;
+ }
+
+ balance-=cost;
+ updateBalance();
+
+ const item=usernames[Math.floor(Math.random()*usernames.length)];
+ const sellPrice=getSellPrice(cost);
+
+ const modal=document.getElementById("modal");
+ const art=document.getElementById("modalArt");
+ const title=document.getElementById("modalTitle");
+ const text=document.getElementById("modalText");
+
+ modal.style.display="flex";
+ art.textContent="🎁";
+ art.classList.add("rolling");
+ title.textContent="Открываем кейс...";
+ text.innerHTML='<div class="rolling-name" id="rollingName">Поиск предмета...</div>';
+
+ let ticks=0;
+ const rollingName=document.getElementById("rollingName");
+
+ caseAnimation=setInterval(()=>{
+  rollingName.textContent=usernames[Math.floor(Math.random()*usernames.length)];
+  ticks++;
+
+  if(ticks>=14){
+   clearInterval(caseAnimation);
+   caseAnimation=null;
+   art.classList.remove("rolling");
+   art.textContent="💎";
+   title.textContent="Тебе выпал предмет!";
+   text.textContent=item+" добавлен в твою коллекцию. Цена продажи: "+sellPrice.toLocaleString("ru-RU")+" монет.";
+
+   inventory.push({
+    username:item,
+    sellPrice:sellPrice,
+    caseName:cases[i][0]
+   });
+
+   updateBalance();
+   renderInventory();
+  }
+ },110);
+}
+
+/* Инвентарь и продажа */
+function getInventoryItem(item){
+ // Поддержка старых предметов, сохранённых просто строками.
+ if(typeof item==="string"){
+  return {username:item,sellPrice:100,caseName:"Старый предмет"};
+ }
+ return {
+  username:item.username||"Неизвестный username",
+  sellPrice:Number(item.sellPrice)||100,
+  caseName:item.caseName||"Кейс"
+ };
+}
+
+function renderInventory(){
+ const el=document.getElementById("inventoryList");
+ if(!el)return;
+
+ if(!inventory.length){
+  el.textContent="Пока коллекция пуста. Открой первый кейс!";
+  return;
+ }
+
+ el.innerHTML="";
+
+ inventory.forEach((rawItem,index)=>{
+  const item=getInventoryItem(rawItem);
+  const row=document.createElement("div");
+  row.className="item";
+
+  const info=document.createElement("div");
+  info.className="item-info";
+
+  const name=document.createElement("div");
+  name.className="item-name";
+  name.textContent="💎 "+item.username;
+
+  const price=document.createElement("div");
+  price.className="item-price";
+  price.textContent="Цена продажи: "+item.sellPrice.toLocaleString("ru-RU")+" монет · "+item.caseName;
+
+  info.appendChild(name);
+  info.appendChild(price);
+
+  const sell=document.createElement("button");
+  sell.className="sell-btn";
+  sell.textContent="💰 Продать";
+  sell.onclick=()=>sellItem(index);
+
+  row.appendChild(info);
+  row.appendChild(sell);
+  el.appendChild(row);
+ });
+}
+
+function sellItem(index){
+ if(index<0||index>=inventory.length)return;
+
+ const item=getInventoryItem(inventory[index]);
+ const price=item.sellPrice;
+
+ const confirmed=confirm(
+  "Продать "+item.username+" за "+price.toLocaleString("ru-RU")+" монет?"
+ );
+
+ if(!confirmed)return;
+
+ // Удаляем именно выбранный предмет.
+ inventory.splice(index,1);
+
+ // Начисляем монеты.
+ balance+=price;
+
+ updateBalance();
+ renderInventory();
+
+ showModal(
+  "💰",
+  "Предмет продан!",
+  item.username+" продан за "+price.toLocaleString("ru-RU")+" монет. Деньги начислены на баланс."
+ );
+}
+
+/* Ежедневный бонус */
+function daily(){
+ const today=new Date().toLocaleDateString("en-CA");
+ if(dailyDate===today){
+  showModal("🎁","Бонус уже получен","Возвращайся завтра!");
+  return;
+ }
+ dailyDate=today;
+ balance+=500;
+ updateBalance();
+ showModal("🎉","Бонус получен!","+500 монет добавлено на баланс.");
+}
+
+/* МИНЫ */
+let mineGame=null;
+
+function startMines(){
+ if(mineGame&&mineGame.active)return;
+
+ const bet=Math.floor(Number(document.getElementById("mineBet").value));
+ const mineCount=Number(document.getElementById("mineCount").value);
+
+ if(!Number.isFinite(bet)||bet<1){
+  showModal("⚠️","Неверная ставка","Введи ставку от 1 монеты.");
+  return;
+ }
+ if(bet>balance){
+  showModal("⛔","Недостаточно монет","Попробуй уменьшить ставку.");
+  return;
+ }
+
+ const positions=new Set();
+ while(positions.size<mineCount)positions.add(Math.floor(Math.random()*25));
+
+ balance-=bet;
+ updateBalance();
+
+ mineGame={bet,mineCount,mines:positions,opened:new Set(),active:true,multiplier:1};
+
+ document.getElementById("mineStart").disabled=true;
+ document.getElementById("mineCashout").disabled=true;
+ document.getElementById("mineStatus").textContent="Выбирай безопасные ячейки!";
+ document.getElementById("mineBetView").textContent=bet.toLocaleString("ru-RU");
+
+ renderMineGrid();
+ updateMineStats();
+}
+
+function renderMineGrid(){
+ const grid=document.getElementById("mineGrid");
+ grid.innerHTML="";
+ for(let i=0;i<25;i++){
+  const cell=document.createElement("button");
+  cell.className="mine-cell";
+  cell.textContent="?";
+  cell.disabled=!mineGame||!mineGame.active||mineGame.opened.has(i);
+  cell.onclick=()=>revealMineCell(i);
+  grid.appendChild(cell);
+ }
+}
+
+function getMineMultiplier(opened,mineCount){
+ const safeCells=25-mineCount;
+ let multiplier=0.97;
+ for(let i=0;i<opened;i++)multiplier*=(25-i)/(safeCells-i);
+ return multiplier;
+}
+
+function updateMineStats(){
+ if(!mineGame)return;
+ const opened=mineGame.opened.size;
+ mineGame.multiplier=getMineMultiplier(opened,mineGame.mineCount);
+ const potential=Math.floor(mineGame.bet*mineGame.multiplier);
+ document.getElementById("mineMultiplier").textContent="x"+mineGame.multiplier.toFixed(2);
+ document.getElementById("mineWin").textContent=potential.toLocaleString("ru-RU");
+ document.getElementById("mineCashout").disabled=!mineGame.active||opened===0;
+}
+
+function revealMineCell(index){
+ if(!mineGame||!mineGame.active||mineGame.opened.has(index))return;
+
+ const cells=document.querySelectorAll(".mine-cell");
+ const cell=cells[index];
+ mineGame.opened.add(index);
+
+ if(mineGame.mines.has(index)){
+  cell.textContent="💣";
+  cell.classList.add("bomb");
+  mineGame.active=false;
+
+  mineGame.mines.forEach(pos=>{
+   cells[pos].textContent="💣";
+   cells[pos].classList.add("bomb");
+   cells[pos].disabled=true;
+  });
+
+  document.getElementById("mineStatus").textContent="💥 Ты попал на мину! Ставка потеряна.";
+  document.getElementById("mineStart").disabled=false;
+  document.getElementById("mineCashout").disabled=true;
+  showModal("💣","Бум!","Ты попал на мину. Попробуй ещё раз!");
+  return;
+ }
+
+ cell.textContent="💎";
+ cell.classList.add("safe");
+ cell.disabled=true;
+ updateMineStats();
+
+ const safeCells=25-mineGame.mineCount;
+ if(mineGame.opened.size>=safeCells){
+  cashoutMines();
+  return;
+ }
+ document.getElementById("mineStatus").textContent="Безопасно! Можешь продолжить или забрать выигрыш.";
+}
+
+function cashoutMines(){
+ if(!mineGame||!mineGame.active||mineGame.opened.size===0)return;
+
+ const win=Math.floor(mineGame.bet*mineGame.multiplier);
+ balance+=win;
+ mineGame.active=false;
+
+ document.getElementById("mineStatus").textContent="🏆 Выигрыш: "+win.toLocaleString("ru-RU")+" монет!";
+ document.getElementById("mineStart").disabled=false;
+ document.getElementById("mineCashout").disabled=true;
+
+ mineGame.mines.forEach(pos=>{
+  const cell=document.querySelectorAll(".mine-cell")[pos];
+  if(cell){
+   cell.textContent="💣";
+   cell.classList.add("bomb");
+   cell.disabled=true;
+  }
+ });
+
+ updateBalance();
+ showModal("💎","Ты выиграл!","На баланс начислено "+win.toLocaleString("ru-RU")+" монет.");
+}
+
+/* РАКЕТА */
+let rocketGame=null;
+let rocketTimer=null;
+
+function startRocket(){
+ if(rocketGame&&rocketGame.active)return;
+
+ const bet=Math.floor(Number(document.getElementById("rocketBet").value));
+ if(!Number.isFinite(bet)||bet<1){
+  showModal("⚠️","Неверная ставка","Введи ставку от 1 монеты.");
+  return;
+ }
+ if(bet>balance){
+  showModal("⛔","Недостаточно монет","Попробуй уменьшить ставку.");
+  return;
+ }
+
+ balance-=bet;
+ updateBalance();
+
+ const crashAt=1.10+Math.random()*5.9;
+ rocketGame={bet,active:true,multiplier:1,crashAt,started:Date.now()};
+
+ document.getElementById("rocketStart").disabled=true;
+ document.getElementById("rocketCashout").disabled=false;
+ document.getElementById("rocketStatus").textContent="🚀 Ракета набирает высоту!";
+ document.getElementById("rocketIcon").classList.add("flying");
+
+ document.getElementById("rocketBetView").textContent=bet.toLocaleString("ru-RU");
+
+ clearInterval(rocketTimer);
+ rocketTimer=setInterval(()=>{
+  if(!rocketGame||!rocketGame.active)return;
+  const elapsed=(Date.now()-rocketGame.started)/1000;
+  rocketGame.multiplier=1+elapsed*0.35+elapsed*elapsed*0.055;
+  if(rocketGame.multiplier>=rocketGame.crashAt){
+   rocketCrash();
+   return;
+  }
+  updateRocketStats();
+ },80);
+}
+
+function updateRocketStats(){
+ if(!rocketGame)return;
+ const multiplier=rocketGame.multiplier;
+ const win=Math.floor(rocketGame.bet*multiplier);
+ document.getElementById("rocketMultiplier").textContent="x"+multiplier.toFixed(2);
+ document.getElementById("rocketWin").textContent=win.toLocaleString("ru-RU");
+ document.getElementById("rocketStatus").textContent="Ракета летит! Успей забрать выигрыш.";
+}
+
+function rocketCrash(){
+ if(!rocketGame||!rocketGame.active)return;
+ rocketGame.active=false;
+ clearInterval(rocketTimer);
+ rocketTimer=null;
+
+ document.getElementById("rocketIcon").classList.remove("flying");
+ document.getElementById("rocketIcon").textContent="💥";
+ document.getElementById("rocketMultiplier").textContent="КРАХ!";
+ document.getElementById("rocketStatus").textContent="Ракета упала. Ставка потеряна.";
+ document.getElementById("rocketStart").disabled=false;
+ document.getElementById("rocketCashout").disabled=true;
+ showModal("💥","Ракета упала!","Не успел забрать выигрыш. Попробуй ещё раз.");
+}
+
+function cashoutRocket(){
+ if(!rocketGame||!rocketGame.active)return;
+ const win=Math.floor(rocketGame.bet*rocketGame.multiplier);
+
+ rocketGame.active=false;
+ clearInterval(rocketTimer);
+ rocketTimer=null;
+ balance+=win;
+
+ updateBalance();
+ document.getElementById("rocketIcon").classList.remove("flying");
+ document.getElementById("rocketIcon").textContent="🚀";
+ document.getElementById("rocketStatus").textContent="🏆 Ты забрал выигрыш!";
+ document.getElementById("rocketStart").disabled=false;
+ document.getElementById("rocketCashout").disabled=true;
+
+ showModal("🚀","Успешный полёт!","Тебе начислено "+win.toLocaleString("ru-RU")+" монет.");
+}
+
+/* Остальные разделы */
+function play(name){
+ if(name==="Мины"){showPage("mines");return;}
+ if(name==="Ракета"){showPage("rocket");return;}
+ showModal("🎮",name,"Этот игровой режим будет подключён на следующем этапе.");
+}
+
+/* Окна */
+function showModal(art,title,text){
+ document.getElementById("modalArt").classList.remove("rolling");
+ document.getElementById("modalArt").textContent=art;
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalText").textContent=text;
+ document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+
+/* Запуск */
+renderCases();
+renderInventory();
+updateBalance();
+</script>
+</body>
+</html>
