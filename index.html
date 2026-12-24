@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10051f">
+<title>Username Casino</title>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:auto;overflow-anchor:none}
+body{margin:0;background:#090511;color:#fff;font-family:Arial,sans-serif;overflow-anchor:none;min-height:100vh}
+button{cursor:pointer;font:inherit;color:white;border:0}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.app{max-width:1100px;margin:auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:#c66aff}
+.logo span{color:white}
+.balance{background:#1b0c2d;border:1px solid #7623b8;padding:12px 18px;border-radius:18px;font-weight:bold}
+.hero{position:relative;overflow:hidden;padding:35px;border:1px solid #8c27d6;border-radius:24px;background:radial-gradient(circle at 80% 50%,#7620c9 0,#30104f 35%,#160b25 75%);margin-bottom:25px}
+.hero h1{font-size:clamp(26px,5vw,42px);margin:0 0 12px}
+.hero p{color:#d9b9f4;font-size:17px}
+.hero-art{position:absolute;right:25px;bottom:-20px;font-size:130px;filter:drop-shadow(0 0 25px #b62cff)}
+.btn{background:linear-gradient(110deg,#9b18ef,#6200c9);padding:13px 20px;border-radius:14px;font-weight:bold;box-shadow:0 5px 22px #8b19d655}
+.btn:active{transform:scale(.97)}
+.secondary-btn{background:#39204e;padding:13px 18px;border-radius:14px;font-weight:bold}
+.section-title{font-size:23px;margin:28px 0 15px}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.game{position:relative;min-height:175px;padding:18px;border-radius:20px;border:1px solid #59218a;background:linear-gradient(145deg,#241039,#10091c);overflow:hidden}
+.game-art{font-size:64px;filter:drop-shadow(0 0 16px #9e36ff);margin-bottom:8px}
+.game h3{margin:5px 0;font-size:19px}
+.game p{font-size:13px;color:#c5afd8;min-height:32px}
+.game .btn{padding:10px 15px;font-size:13px}
+.game:hover{border-color:#c15aff;transform:translateY(-2px)}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.panel{background:#180d27;border:1px solid #512078;border-radius:20px;padding:18px}
+.bonus{display:flex;align-items:center;gap:18px}
+.bonus-art{font-size:70px}
+.bonus h3{margin:0 0 8px}
+.muted{color:#bda9d0;font-size:14px}
+.leader{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #38234b}
+.leader:last-child{border:0}
+nav{display:flex;justify-content:space-around;gap:5px;margin-top:22px;padding:12px 5px;background:#170c25;border:1px solid #54227b;border-radius:20px;position:sticky;bottom:8px;z-index:3}
+nav button{background:transparent;color:#c9b1df;font-size:12px;padding:8px 10px;border-radius:12px}
+nav button.active{background:#6320a0;color:white}
+.page{display:none}
+.page.active{display:block;min-height:65vh}
+.case-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.case{background:#211032;border:1px solid #673096;border-radius:17px;padding:16px;text-align:center}
+.case-art{font-size:55px}
+.case button{margin-top:10px}
+.item{padding:13px;background:#251239;border:1px solid #482365;border-radius:13px;margin:9px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.item-info{min-width:0;flex:1}
+.item-name{font-weight:bold;font-size:15px;overflow-wrap:anywhere}
+.item-price{font-size:12px;color:#bda9d0;margin-top:5px}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap}
+.sell-btn{background:linear-gradient(110deg,#168b5b,#08613d);padding:10px 14px;border-radius:11px;font-weight:bold;font-size:13px;white-space:nowrap}
+.upgrade-btn{background:linear-gradient(110deg,#a15bdb,#6125a0);padding:10px 14px;border-radius:11px;font-weight:bold;font-size:13px;white-space:nowrap}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#1b0d2b;border:1px solid #a13be4;border-radius:22px;padding:25px;text-align:center;width:min(380px,100%);overflow:hidden}
+.modal-art{font-size:85px}
+.modal-box h2{color:#d38aff}
+.close{background:#39204e;padding:10px 18px;border-radius:12px;margin-top:10px}
+.game-panel{background:linear-gradient(145deg,#211032,#12091d);border:1px solid #673096;border-radius:20px;padding:18px;margin-top:15px}
+.game-controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.game-controls label{display:flex;flex-direction:column;gap:7px;color:#cdb5df;font-size:13px;flex:1;min-width:110px}
+.game-controls input,.game-controls select{width:100%;padding:12px;background:#10081a;color:white;border:1px solid #7136a0;border-radius:11px;font-size:16px}
+.game-status{text-align:center;font-size:17px;font-weight:bold;margin:18px 0;color:#e2baff}
+.game-stats{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap;text-align:center;margin:15px 0}
+.game-stats div{background:#160b24;border:1px solid #512078;border-radius:12px;padding:12px;flex:1;min-width:90px}
+.game-stats small{display:block;color:#bda9d0;margin-bottom:6px}
+.game-stats b{font-size:19px}
+.game-actions{display:flex;gap:10px;flex-wrap:wrap}
+.game-actions button{flex:1;min-width:120px}
+.back-btn{background:#39204e;padding:10px 15px;border-radius:12px;margin-bottom:10px}
+.mine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:440px;margin:20px auto}
+.mine-cell{aspect-ratio:1;background:linear-gradient(145deg,#49206b,#261039);border:1px solid #9b4bd0;border-radius:12px;font-size:clamp(20px,5vw,30px);font-weight:bold;transition:.15s}
+.mine-cell:disabled{cursor:default;opacity:1}
+.mine-cell.safe{background:linear-gradient(145deg,#087c55,#06452f);border-color:#27d99b}
+.mine-cell.bomb{background:linear-gradient(145deg,#a51c43,#571027);border-color:#ff4778}
+.mine-cell:not(:disabled):active{transform:scale(.94)}
+.rocket-stage{height:220px;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#42176b,#150a25 65%);border:1px solid #673096;display:flex;align-items:center;justify-content:center;margin:18px 0}
+.rocket-icon{font-size:75px;filter:drop-shadow(0 0 18px #bd62ff);transition:transform .1s}
+.rocket-icon.flying{animation:rocketFly .5s infinite alternate}
+@keyframes rocketFly{from{transform:translateY(8px) rotate(-8deg)}to{transform:translateY(-15px) rotate(8deg)}}
+.multiplier{font-size:42px;font-weight:900;color:#d58cff;text-align:center}
+.case-art.rolling{animation:caseRoll .18s infinite alternate}
+@keyframes caseRoll{from{transform:rotate(-12deg) scale(.9)}to{transform:rotate(12deg) scale(1.15)}}
+.rolling-name{font-size:20px;font-weight:bold;min-height:30px;color:#e1b5ff}
+.card-table{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:72px;margin:12px 0}
+.playing-card{width:48px;height:68px;border-radius:8px;background:#fff;color:#171020;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;box-shadow:0 3px 9px #0008}
+.playing-card.red{color:#d52250}
+.playing-card.hidden-card{background:linear-gradient(145deg,#7524ad,#29103d);color:white;border:1px solid #d08cff}
+.blackjack-label{text-align:center;color:#cdb5df;margin:8px}
+@media(max-width:650px){
+ .app{padding:12px}
+ .games{grid-template-columns:repeat(2,1fr);gap:10px}
+ .game{padding:13px;min-height:165px}
+ .game-art{font-size:48px}
+ .bottom-grid{grid-template-columns:1fr}
+ .case-list{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:24px 18px}
+ .hero-art{font-size:75px;right:8px;opacity:.55}
+ .logo{font-size:21px}
+ nav button{font-size:10px;padding:8px 5px}
+ .mine-grid{gap:5px}
+ .mine-cell{border-radius:8px}
+ .item-actions{width:100%}
+ .item-actions button{flex:1}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+<header>
+ <div class="logo">♛ <span>USERNAME</span><br>CASINO</div>
+ <div class="balance">🪙 <span id="balance">10 000</span></div>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="hero">
+  <div style="position:relative;z-index:1;max-width:65%">
+   <h1>Добро пожаловать в Username Casino!</h1>
+   <p>Открывай кейсы. Собирай редкие username. Играй и побеждай!</p>
+   <button class="btn" onclick="showPage('cases')">Начать игру →</button>
+  </div>
+  <div class="hero-art">💎</div>
+ </div>
+
+ <h2 class="section-title">Игровые разделы</h2>
+ <div class="games">
+  <div class="game"><div class="game-art">🎁</div><h3>Кейсы</h3><p>Открывай кейсы и получай предметы.</p><button class="btn" onclick="showPage('cases')">Открыть →</button></div>
+  <div class="game"><div class="game-art">💣</div><h3>Мины</h3><p>Ищи безопасные ячейки.</p><button class="btn" onclick="play('Мины')">Играть →</button></div>
+  <div class="game"><div class="game-art">🚀</div><h3>Ракета</h3><p>Поймай высокий коэффициент.</p><button class="btn" onclick="play('Ракета')">Играть →</button></div>
+  <div class="game"><div class="game-art">⚡</div><h3>Апгрейд</h3><p>Улучшай свои предметы.</p><button class="btn" onclick="play('Апгрейд')">Улучшить →</button></div>
+  <div class="game"><div class="game-art">🃏</div><h3>Блэкджек</h3><p>Попробуй набрать 21 очко.</p><button class="btn" onclick="play('Блэкджек')">Играть →</button></div>
+  <div class="game"><div class="game-art">👑</div><h3>Коллекция</h3><p>Собирай редкие предметы.</p><button class="btn" onclick="showPage('inventory')">Открыть →</button></div>
+ </div>
+
+ <div class="bottom-grid">
+  <div class="panel bonus">
+   <div class="bonus-art">🎀</div>
+   <div><h3>Ежедневный бонус</h3><p class="muted">Забирай награду каждый день!</p><button class="btn" onclick="daily()">Забрать +500</button></div>
+  </div>
+  <div class="panel">
+   <h3>🏆 Топ игроков</h3>
+   <div class="leader"><span>🥇 LegendUser</span><b>1 250 000</b></div>
+   <div class="leader"><span>🥈 CryptoKing</span><b>980 000</b></div>
+   <div class="leader"><span>🥉 UsernameBoss</span><b>720 000</b></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="cases">
+ <h2 class="section-title">🎁 Кейсы</h2>
+ <p class="muted">Выбирай кейс и получай случайный игровой предмет.</p>
+ <div class="case-list" id="caseList"></div>
+</section>
+
+<section class="page" id="mines">
+ <button class="back-btn" onclick="showPage('home')">← Назад</button>
+ <h2 class="section-title">💣 Мины</h2>
+ <p class="muted">Открывай безопасные ячейки и забирай выигрыш до попадания на мину.</p>
+ <div class="game-panel">
+  <div class="game-controls">
+   <label>Ставка монет<input id="mineBet" type="number" min="1" value="100"></label>
+   <label>Количество мин
+    <select id="mineCount">
+     <option value="3">3 мины</option>
+     <option value="5" selected>5 мин</option>
+     <option value="7">7 мин</option>
+     <option value="10">10 мин</option>
+     <option value="15">15 мин</option>
+     <option value="20">20 мин</option>
+    </select>
+   </label>
+  </div>
+  <div class="game-stats">
+   <div><small>Ставка</small><b id="mineBetView">100</b></div>
+   <div><small>Множитель</small><b id="mineMultiplier">x1.00</b></div>
+   <div><small>Выигрыш</small><b id="mineWin">100</b></div>
+  </div>
+  <div class="game-status" id="mineStatus">Нажми «Начать игру»</div>
+  <div class="mine-grid" id="mineGrid"></div>
+  <div class="game-actions">
+   <button class="btn" id="mineStart" onclick="startMines()">Начать игру</button>
+   <button class="secondary-btn" id="mineCashout" onclick="cashoutMines()" disabled>Забрать выигрыш</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="rocket">
+ <button class="back-btn" onclick="showPage('home')">← Назад</button>
+ <h2 class="section-title">🚀 Ракета</h2>
+ <p class="muted">Запусти ракету и успей забрать выигрыш до её падения.</p>
+ <div class="game-panel">
+  <div class="game-controls">
+   <label>Ставка монет<input id="rocketBet" type="number" min="1" value="100"></label>
+  </div>
+  <div class="rocket-stage"><div class="rocket-icon" id="rocketIcon">🚀</div></div>
+  <div class="multiplier" id="rocketMultiplier">x1.00</div>
+  <div class="game-status" id="rocketStatus">Ожидание запуска</div>
+  <div class="game-stats">
+   <div><small>Ставка</small><b id="rocketBetView">100</b></div>
+   <div><small>Текущий выигрыш</small><b id="rocketWin">100</b></div>
+  </div>
+  <div class="game-actions">
+   <button class="btn" id="rocketStart" onclick="startRocket()">🚀 Запустить</button>
+   <button class="secondary-btn" id="rocketCashout" onclick="cashoutRocket()" disabled>Забрать выигрыш</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="upgrade">
+ <button class="back-btn" onclick="showPage('inventory')">← В инвентарь</button>
+ <h2 class="section-title">⚡ Апгрейд предмета</h2>
+ <p class="muted">Выбери предмет из коллекции. Улучшение стоит монеты и может повысить его цену.</p>
+ <div class="game-panel">
+  <div id="upgradeItemInfo" class="game-status">Выбери предмет в инвентаре.</div>
+  <div class="game-stats">
+   <div><small>Стоимость улучшения</small><b id="upgradeCost">—</b></div>
+   <div><small>Шанс успеха</small><b>65%</b></div>
+   <div><small>Новая цена</small><b id="upgradeValue">—</b></div>
+  </div>
+  <div class="game-actions">
+   <button class="btn" id="upgradeButton" onclick="performUpgrade()" disabled>⚡ Улучшить</button>
+   <button class="secondary-btn" onclick="showPage('inventory')">Назад в коллекцию</button>
+  </div>
+  <p class="muted" id="upgradeStatus">При неудаче предмет сохранится, но стоимость улучшения не возвращается.</p>
+ </div>
+</section>
+
+<section class="page" id="blackjack">
+ <button class="back-btn" onclick="showPage('home')">← Назад</button>
+ <h2 class="section-title">🃏 Блэкджек</h2>
+ <p class="muted">Набери больше очков, чем дилер, но не превышай 21.</p>
+ <div class="game-panel">
+  <div class="game-controls">
+   <label>Ставка монет<input id="blackjackBet" type="number" min="1" value="100"></label>
+  </div>
+  <div class="blackjack-label">Карты дилера · <b id="dealerScore">0</b></div>
+  <div class="card-table" id="dealerCards"></div>
+  <div class="blackjack-label">Твои карты · <b id="playerScore">0</b></div>
+  <div class="card-table" id="playerCards"></div>
+  <div class="game-status" id="blackjackStatus">Нажми «Начать раунд»</div>
+  <div class="game-actions">
+   <button class="btn" id="blackjackStart" onclick="startBlackjack()">Начать раунд</button>
+   <button class="secondary-btn" id="blackjackHit" onclick="hitBlackjack()" disabled>Ещё карту</button>
+   <button class="secondary-btn" id="blackjackStand" onclick="standBlackjack()" disabled>Хватит</button>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="inventory">
+ <h2 class="section-title">👑 Моя коллекция</h2>
+ <p class="muted">Продавай предметы или отправляй их на улучшение.</p>
+ <div id="inventoryList" class="panel">Пока коллекция пуста. Открой первый кейс!</div>
+</section>
+
+<section class="page" id="rating">
+ <h2 class="section-title">🏆 Рейтинг игроков</h2>
+ <div class="panel">
+  <div class="leader"><span>🥇 LegendUser</span><b>1 250 000</b></div>
+  <div class="leader"><span>🥈 CryptoKing</span><b>980 000</b></div>
+  <div class="leader"><span>🥉 UsernameBoss</span><b>720 000</b></div>
+  <div class="leader"><span>4. Player228</span><b id="myScore">10 000</b></div>
+ </div>
+</section>
+
+<section class="page" id="profile">
+ <h2 class="section-title">👤 Профиль</h2>
+ <div class="panel">
+  <h2>Player228</h2>
+  <p class="muted">Твой игровой профиль</p>
+  <p>Баланс: 🪙 <b id="profileBalance">10 000</b></p>
+  <p>Предметов: <b id="itemCount">0</b></p>
+ </div>
+</section>
+
+<section class="page" id="settings">
+ <h2 class="section-title">⚙️ Настройки</h2>
+ <div class="panel"><p>Username Casino</p><p class="muted">Игровая версия Mini App.</p><p class="muted">Баланс и прогресс сохраняются в этом браузере.</p></div>
+</section>
+</main>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">⌂<br>Главная</button>
+ <button onclick="showPage('inventory',this)">♛<br>Инвентарь</button>
+ <button onclick="showPage('rating',this)">🏆<br>Рейтинг</button>
+ <button onclick="showPage('profile',this)">●<br>Профиль</button>
+ <button onclick="showPage('settings',this)">⚙<br>Ещё</button>
+</nav>
+</div>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <div class="modal-art" id="modalArt">🎁</div>
+  <h2 id="modalTitle">Поздравляем!</h2>
+  <p id="modalText"></p>
+  <button class="close" onclick="closeModal()">Продолжить</button>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================
+   СОХРАНЕНИЕ И ДАННЫЕ
+========================= */
+
+const SAVE_KEY="usernameCasinoSaveV2";
+const OLD_SAVE_KEY="usernameCasinoSave";
+
+function loadData(){
+ try{
+  let raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)raw=localStorage.getItem(OLD_SAVE_KEY);
+  const data=raw?JSON.parse(raw):{};
+  return {
+   balance:Number.isFinite(data.balance)&&data.balance>=0?data.balance:10000,
+   inventory:Array.isArray(data.inventory)?data.inventory:[],
+   dailyDate:typeof data.dailyDate==="string"?data.dailyDate:""
+  };
+ }catch(error){
+  console.warn("Не удалось загрузить сохранение:",error);
+  return {balance:10000,inventory:[],dailyDate:""};
+ }
+}
+
+const loaded=loadData();
+let balance=loaded.balance;
+let inventory=loaded.inventory;
+let dailyDate=loaded.dailyDate;
+
+function saveData(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify({
+   balance,inventory,dailyDate
+  }));
+ }catch(error){
+  console.warn("Не удалось сохранить игру:",error);
+ }
+}
+
+function formatCoins(value){
+ return Math.floor(value).toLocaleString("ru-RU");
+}
+
+function updateBalance(){
+ document.getElementById("balance").textContent=formatCoins(balance);
+ document.getElementById("profileBalance").textContent=formatCoins(balance);
+ document.getElementById("myScore").textContent=formatCoins(balance);
+ document.getElementById("itemCount").textContent=inventory.length;
+ saveData();
+}
+
+function normalizeItem(item){
+ if(typeof item==="string"){
+  return {
+   username:item,
+   sellPrice:100,
+   caseName:"Старый предмет",
+   level:1
+  };
+ }
+
+ return {
+  username:String(item.username||"Неизвестный username"),
+  sellPrice:Math.max(10,Math.floor(Number(item.sellPrice)||100)),
+  caseName:String(item.caseName||"Кейс"),
+  level:Math.max(1,Math.floor(Number(item.level)||1))
+ };
+}
+
+function normalizeInventory(){
+ inventory=inventory.map(normalizeItem);
+}
+
+/* =========================
+   НАВИГАЦИЯ
+========================= */
+
+let currentPage="home";
+
+function showPage(id,button){
+ const oldScroll=window.scrollY;
+ const oldHeight=Math.max(
+  document.documentElement.scrollHeight,
+  document.body.scrollHeight,
+  oldScroll+window.innerHeight
+ );
+
+ document.body.style.minHeight=oldHeight+"px";
+
+ document.querySelectorAll(".page").forEach(page=>{
+  page.classList.remove("active");
+ });
+
+ const target=document.getElementById(id);
+ if(!target)return;
+
+ target.classList.add("active");
+ currentPage=id;
+
+ document.querySelectorAll("nav button").forEach(btn=>{
+  btn.classList.remove("active");
+ });
+
+ if(button){
+  button.classList.add("active");
+ }else{
+  const navMap={
+   home:0,
+   inventory:1,
+   rating:2,
+   profile:3,
+   settings:4
+  };
+  if(navMap[id]!==undefined){
+   document.querySelectorAll("nav button")[navMap[id]].classList.add("active");
+  }
+ }
+
+ if(id==="inventory")renderInventory();
+
+ requestAnimationFrame(()=>{
+  window.scrollTo(0,oldScroll);
+  requestAnimationFrame(()=>window.scrollTo(0,oldScroll));
+ });
+}
+
+/* =========================
+   КЕЙСЫ
+========================= */
+
+const cases=[
+ ["Стартовый",100],["Бронзовый",250],["Серебряный",500],
+ ["Золотой",1000],["Платиновый",2000],["Алмазный",3500],
+ ["Королевский",5000],["Фиолетовый",7500],["Элитный",10000],
+ ["Легендарный",15000],["Кристальный",20000],["Тёмный",25000],
+ ["Огненный",30000],["Ледяной",35000],["Звёздный",40000],
+ ["Мистический",50000],["Императорский",60000],["Драконий",70000],
+ ["Небесный",80000],["Теневой",90000],["Рубиновый",100000],
+ ["Сапфировый",125000],["Изумрудный",150000],["Солнечный",175000],
+ ["Лунный",200000],["Космический",250000],["Божественный",300000],
+ ["Секретный",400000],["Эксклюзивный",500000],["ULTIMATE",1000000]
+];
+
+const usernames=[
+ "@darklegend","@purpleking","@ghost_user","@crypto_star",
+ "@moonlight","@vip_master","@shadowx","@goldenname",
+ "@diamond_777","@ultra_user","@nightwolf","@royalname"
+];
+
+function renderCases(){
+ const list=document.getElementById("caseList");
+ list.innerHTML="";
+
+ cases.forEach((item,index)=>{
+  const div=document.createElement("div");
+  div.className="case";
+
+  const art=document.createElement("div");
+  art.className="case-art";
+  art.textContent="🎁";
+
+  const title=document.createElement("h3");
+  title.textContent=item[0];
+
+  const price=document.createElement("p");
+  price.className="muted";
+  price.textContent=formatCoins(item[1])+" монет";
+
+  const button=document.createElement("button");
+  button.className="btn";
+  button.textContent="Открыть";
+  button.onclick=()=>openCase(index);
+
+  div.append(art,title,price,button);
+  list.appendChild(div);
+ });
+}
+
+let caseAnimation=null;
+
+function openCase(index){
+ if(caseAnimation!==null)return;
+
+ const selectedCase=cases[index];
+ if(!selectedCase)return;
+
+ const cost=selectedCase[1];
+
+ if(balance<cost){
+  showModal("⛔","Недостаточно монет","Попробуй выбрать кейс дешевле.");
+  return;
+ }
+
+ balance-=cost;
+ updateBalance();
+
+ const username=usernames[Math.floor(Math.random()*usernames.length)];
+ const sellPrice=Math.max(10,Math.floor(cost*(0.35+Math.random()*0.45)));
+
+ const modal=document.getElementById("modal");
+ const art=document.getElementById("modalArt");
+ const title=document.getElementById("modalTitle");
+ const text=document.getElementById("modalText");
+
+ modal.style.display="flex";
+ art.textContent="🎁";
+ art.classList.add("rolling");
+ title.textContent="Открываем кейс...";
+ text.innerHTML='<div class="rolling-name" id="rollingName">Поиск предмета...</div>';
+
+ let ticks=0;
+
+ caseAnimation=setInterval(()=>{
+  const rollingName=document.getElementById("rollingName");
+  if(rollingName){
+   rollingName.textContent=usernames[Math.floor(Math.random()*usernames.length)];
+  }
+
+  ticks++;
+
+  if(ticks>=16){
+   clearInterval(caseAnimation);
+   caseAnimation=null;
+
+   art.classList.remove("rolling");
+   art.textContent="💎";
+   title.textContent="Тебе выпал предмет!";
+
+   inventory.push({
+    username,
+    sellPrice,
+    caseName:selectedCase[0],
+    level:1
+   });
+
+   text.textContent=username+
+    " добавлен в коллекцию. Цена продажи: "+
+    formatCoins(sellPrice)+" монет.";
+
+   updateBalance();
+   renderInventory();
+  }
+ },110);
+}
+
+/* =========================
+   ИНВЕНТАРЬ И ПРОДАЖА
+========================= */
+
+function renderInventory(){
+ const el=document.getElementById("inventoryList");
+ if(!el)return;
+
+ if(!inventory.length){
+  el.textContent="Пока коллекция пуста. Открой первый кейс!";
+  return;
+ }
+
+ el.innerHTML="";
+
+ inventory.forEach((rawItem,index)=>{
+  const item=normalizeItem(rawItem);
+  const row=document.createElement("div");
+  row.className="item";
+
+  const info=document.createElement("div");
+  info.className="item-info";
+
+  const name=document.createElement("div");
+  name.className="item-name";
+  name.textContent="💎 "+item.username;
+
+  const details=document.createElement("div");
+  details.className="item-price";
+  details.textContent=
+   "Продажа: "+formatCoins(item.sellPrice)+
+   " монет · "+item.caseName+" · Уровень "+item.level;
+
+  info.append(name,details);
+
+  const actions=document.createElement("div");
+  actions.className="item-actions";
+
+  const sell=document.createElement("button");
+  sell.className="sell-btn";
+  sell.textContent="💰 Продать";
+  sell.onclick=()=>sellItem(index);
+
+  const upgrade=document.createElement("button");
+  upgrade.className="upgrade-btn";
+  upgrade.textContent="⚡ Улучшить";
+  upgrade.onclick=()=>openUpgrade(index);
+
+  actions.append(sell,upgrade);
+  row.append(info,actions);
+  el.appendChild(row);
+ });
+}
+
+function sellItem(index){
+ if(!Number.isInteger(index)||index<0||index>=inventory.length)return;
+
+ const item=normalizeItem(inventory[index]);
+
+ if(!confirm(
+  "Продать "+item.username+" за "+
+  formatCoins(item.sellPrice)+" монет?"
+ ))return;
+
+ inventory.splice(index,1);
+ balance+=item.sellPrice;
+
+ updateBalance();
+ renderInventory();
+
+ showModal(
+  "💰",
+  "Предмет продан!",
+  item.username+" продан за "+
+  formatCoins(item.sellPrice)+" монет."
+ );
+}
+
+/* =========================
+   АПГРЕЙД
+========================= */
+
+let upgradeIndex=null;
+
+function openUpgrade(index){
+ if(!Number.isInteger(index)||index<0||index>=inventory.length)return;
+
+ upgradeIndex=index;
+ const item=normalizeItem(inventory[index]);
+ const cost=Math.max(50,Math.floor(item.sellPrice*0.3));
+
+ document.getElementById("upgradeItemInfo").textContent=
+  item.username+" · Уровень "+item.level;
+
+ document.getElementById("upgradeCost").textContent=formatCoins(cost);
+ document.getElementById("upgradeValue").textContent=
+  formatCoins(Math.floor(item.sellPrice*1.5));
+
+ document.getElementById("upgradeButton").disabled=balance<cost;
+ document.getElementById("upgradeStatus").textContent=
+  balance<cost?"Недостаточно монет для улучшения.":"Шанс успеха: 65%. При неудаче предмет останется у тебя.";
+
+ showPage("upgrade");
+}
+
+function performUpgrade(){
+ if(upgradeIndex===null||upgradeIndex<0||upgradeIndex>=inventory.length)return;
+
+ const item=normalizeItem(inventory[upgradeIndex]);
+ const cost=Math.max(50,Math.floor(item.sellPrice*0.3));
+
+ if(balance<cost){
+  showModal("⛔","Недостаточно монет","Не хватает монет для апгрейда.");
+  return;
+ }
+
+ balance-=cost;
+
+ const success=Math.random()<0.65;
+
+ if(success){
+  item.sellPrice=Math.floor(item.sellPrice*1.5);
+  item.level+=1;
+  inventory[upgradeIndex]=item;
+
+  updateBalance();
+  renderInventory();
+
+  document.getElementById("upgradeItemInfo").textContent=
+   item.username+" · Уровень "+item.level;
+  document.getElementById("upgradeCost").textContent=
+   formatCoins(Math.max(50,Math.floor(item.sellPrice*0.3)));
+  document.getElementById("upgradeValue").textContent=
+   formatCoins(Math.floor(item.sellPrice*1.5));
+  document.getElementById("upgradeButton").disabled=
+   balance<Math.max(50,Math.floor(item.sellPrice*0.3));
+
+  showModal("⚡","Апгрейд успешен!","Цена "+item.username+" увеличена до "+formatCoins(item.sellPrice)+" монет.");
+ }else{
+  updateBalance();
+  document.getElementById("upgradeButton").disabled=balance<cost;
+  showModal("💨","Не получилось","Предмет сохранён, но монеты за попытку улучшения потрачены.");
+ }
+}
+
+/* =========================
+   ЕЖЕДНЕВНЫЙ БОНУС
+========================= */
+
+function daily(){
+ const today=new Date().toLocaleDateString("en-CA");
+
+ if(dailyDate===today){
+  showModal("🎁","Бонус уже получен","Возвращайся завтра!");
+  return;
+ }
+
+ dailyDate=today;
+ balance+=500;
+ updateBalance();
+
+ showModal("🎉","Бонус получен!","+500 монет добавлено на баланс.");
+}
+
+/* =========================
+   МИНЫ
+========================= */
+
+let mineGame=null;
+
+function startMines(){
+ if(mineGame&&mineGame.active)return;
+
+ const bet=Math.floor(Number(document.getElementById("mineBet").value));
+ const mineCount=Number(document.getElementById("mineCount").value);
+
+ if(!Number.isSafeInteger(bet)||bet<1){
+  showModal("⚠️","Неверная ставка","Введи целое число от 1 монеты.");
+  return;
+ }
+
+ if(!Number.isInteger(mineCount)||mineCount<1||mineCount>=25){
+  showModal("⚠️","Неверное количество мин","Выбери допустимое количество мин.");
+  return;
+ }
+
+ if(bet>balance){
+  showModal("⛔","Недостаточно монет","Попробуй уменьшить ставку.");
+  return;
+ }
+
+ const positions=new Set();
+ while(positions.size<mineCount){
+  positions.add(Math.floor(Math.random()*25));
+ }
+
+ balance-=bet;
+ updateBalance();
+
+ mineGame={
+  bet,
+  mineCount,
+  mines:positions,
+  opened:new Set(),
+  active:true,
+  multiplier:1
+ };
+
+ document.getElementById("mineStart").disabled=true;
+ document.getElementById("mineCashout").disabled=true;
+ document.getElementById("mineStatus").textContent="Выбирай безопасные ячейки!";
+ document.getElementById("mineBetView").textContent=formatCoins(bet);
+
+ renderMineGrid();
+ updateMineStats();
+}
+
+function renderMineGrid(){
+ const grid=document.getElementById("mineGrid");
+ grid.innerHTML="";
+
+ for(let i=0;i<25;i++){
+  const cell=document.createElement("button");
+  cell.className="mine-cell";
+  cell.textContent="?";
+  cell.disabled=!mineGame||!mineGame.active;
+  cell.onclick=()=>revealMineCell(i);
+  grid.appendChild(cell);
+ }
+}
+
+function getMineMultiplier(opened,mineCount){
+ const safeCells=25-mineCount;
+ let multiplier=0.97;
+
+ for(let i=0;i<opened;i++){
+  multiplier*=(25-i)/(safeCells-i);
+ }
+
+ return multiplier;
+}
+
+function updateMineStats(){
+ if(!mineGame)return;
+
+ const opened=mineGame.opened.size;
+ mineGame.multiplier=getMineMultiplier(opened,mineGame.mineCount);
+
+ const potential=Math.floor(mineGame.bet*mineGame.multiplier);
+
+ document.getElementById("mineMultiplier").textContent=
+  "x"+mineGame.multiplier.toFixed(2);
+ document.getElementById("mineWin").textContent=formatCoins(potential);
+ document.getElementById("mineCashout").disabled=
+  !mineGame.active||opened===0;
+}
+
+function revealMineCell(index){
+ if(!mineGame||!mineGame.active||mineGame.opened.has(index))return;
+
+ const cells=document.querySelectorAll(".mine-cell");
+ const cell=cells[index];
+ if(!cell)return;
+
+ mineGame.opened.add(index);
+
+ if(mineGame.mines.has(index)){
+  cell.textContent="💣";
+  cell.classList.add("bomb");
+  mineGame.active=false;
+
+  mineGame.mines.forEach(pos=>{
+   const mineCell=cells[pos];
+   if(mineCell){
+    mineCell.textContent="💣";
+    mineCell.classList.add("bomb");
+    mineCell.disabled=true;
+   }
+  });
+
+  cells.forEach(c=>c.disabled=true);
+
+  document.getElementById("mineStatus").textContent=
+   "💥 Ты попал на мину! Ставка потеряна.";
+  document.getElementById("mineStart").disabled=false;
+  document.getElementById("mineCashout").disabled=true;
+
+  showModal("💣","Бум!","Ты попал на мину. Попробуй ещё раз!");
+  return;
+ }
+
+ cell.textContent="💎";
+ cell.classList.add("safe");
+ cell.disabled=true;
+
+ updateMineStats();
+
+ const safeCells=25-mineGame.mineCount;
+
+ if(mineGame.opened.size>=safeCells){
+  cashoutMines(true);
+  return;
+ }
+
+ document.getElementById("mineStatus").textContent=
+  "Безопасно! Можешь продолжить или забрать выигрыш.";
+}
+
+function cashoutMines(auto=false){
+ if(!mineGame||!mineGame.active||mineGame.opened.size===0)return;
+
+ const win=Math.floor(mineGame.bet*mineGame.multiplier);
+ balance+=win;
+ mineGame.active=false;
+
+ document.querySelectorAll(".mine-cell").forEach((cell,index)=>{
+  cell.disabled=true;
+  if(mineGame.mines.has(index)){
+   cell.textContent="💣";
+   cell.classList.add("bomb");
+  }
+ });
+
+ document.getElementById("mineStatus").textContent=
+  "🏆 Выигрыш: "+formatCoins(win)+" монет!";
+ document.getElementById("mineStart").disabled=false;
+ document.getElementById("mineCashout").disabled=true;
+
+ updateBalance();
+
+ showModal(
+  "💎",
+  auto?"Поле пройдено!":"Ты выиграл!",
+  "На баланс начислено "+formatCoins(win)+" монет."
+ );
+}
+
+/* =========================
+   РАКЕТА
+========================= */
+
+let rocketGame=null;
+let rocketTimer=null;
+
+function startRocket(){
+ if(rocketGame&&rocketGame.active)return;
+
+ const bet=Math.floor(Number(document.getElementById("rocketBet").value));
+
+ if(!Number.isSafeInteger(bet)||bet<1){
+  showModal("⚠️","Неверная ставка","Введи целое число от 1 монеты.");
+  return;
+ }
+
+ if(bet>balance){
+  showModal("⛔","Недостаточно монет","Попробуй уменьшить ставку.");
+  return;
+ }
+
+ balance-=bet;
+ updateBalance();
+
+ // Случайная точка краша. Это демонстрационная игровая механика.
+ const crashAt=Number((1.1+Math.random()*5.9).toFixed(2));
+
+ rocketGame={
+  bet,
+  active:true,
+  multiplier:1,
+  crashAt,
+  started:Date.now()
+ };
+
+ document.getElementById("rocketStart").disabled=true;
+ document.getElementById("rocketCashout").disabled=false;
+ document.getElementById("rocketStatus").textContent="🚀 Ракета набирает высоту!";
+ document.getElementById("rocketIcon").classList.add("flying");
+ document.getElementById("rocketIcon").textContent="🚀";
+ document.getElementById("rocketBetView").textContent=formatCoins(bet);
+
+ clearInterval(rocketTimer);
+
+ rocketTimer=setInterval(()=>{
+  if(!rocketGame||!rocketGame.active)return;
+
+  const elapsed=(Date.now()-rocketGame.started)/1000;
+  const current=1+elapsed*0.35+elapsed*elapsed*0.055;
+
+  rocketGame.multiplier=current;
+
+  if(current>=rocketGame.crashAt){
+   rocketCrash();
+   return;
+  }
+
+  updateRocketStats();
+ },50);
+}
+
+function updateRocketStats(){
+ if(!rocketGame)return;
+
+ const multiplier=rocketGame.multiplier;
+ const win=Math.floor(rocketGame.bet*multiplier);
+
+ document.getElementById("rocketMultiplier").textContent=
+  "x"+multiplier.toFixed(2);
+ document.getElementById("rocketWin").textContent=formatCoins(win);
+ document.getElementById("rocketStatus").textContent=
+  "Ракета летит! Успей забрать выигрыш.";
+}
+
+function stopRocketVisual(){
+ clearInterval(rocketTimer);
+ rocketTimer=null;
+ document.getElementById("rocketIcon").classList.remove("flying");
+}
+
+function rocketCrash(){
+ if(!rocketGame||!rocketGame.active)return;
+
+ rocketGame.active=false;
+ stopRocketVisual();
+
+ document.getElementById("rocketIcon").textContent="💥";
+ document.getElementById("rocketMultiplier").textContent="КРАХ!";
+ document.getElementById("rocketStatus").textContent=
+  "Ракета упала. Ставка потеряна.";
+ document.getElementById("rocketStart").disabled=false;
+ document.getElementById("rocketCashout").disabled=true;
+
+ showModal("💥","Ракета упала!","Не успел забрать выигрыш. Попробуй ещё раз.");
+}
+
+function cashoutRocket(){
+ if(!rocketGame||!rocketGame.active)return;
+
+ // Пересчитываем коэффициент прямо в момент нажатия,
+ // чтобы исключить выигрыш после фактического краша.
+ const elapsed=(Date.now()-rocketGame.started)/1000;
+ const current=1+elapsed*0.35+elapsed*elapsed*0.055;
+ rocketGame.multiplier=current;
+
+ if(current>=rocketGame.crashAt){
+  rocketCrash();
+  return;
+ }
+
+ const win=Math.floor(rocketGame.bet*current);
+
+ rocketGame.active=false;
+ stopRocketVisual();
+
+ balance+=win;
+ updateBalance();
+
+ document.getElementById("rocketIcon").textContent="🚀";
+ document.getElementById("rocketMultiplier").textContent="x"+current.toFixed(2);
+ document.getElementById("rocketStatus").textContent="🏆 Ты забрал выигрыш!";
+ document.getElementById("rocketStart").disabled=false;
+ document.getElementById("rocketCashout").disabled=true;
+
+ showModal("🚀","Успешный полёт!","Тебе начислено "+formatCoins(win)+" монет.");
+}
+
+/* =========================
+   БЛЭКДЖЕК
+========================= */
+
+const suits=["♠","♥","♦","♣"];
+const ranks=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+
+let blackjack=null;
+
+function createDeck(){
+ const deck=[];
+ for(const suit of suits){
+  for(const rank of ranks){
+   deck.push({suit,rank});
+  }
+ }
+ for(let i=deck.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+ return deck;
+}
+
+function cardValue(card){
+ if(["J","Q","K"].includes(card.rank))return 10;
+ if(card.rank==="A")return 11;
+ return Number(card.rank);
+}
+
+function handValue(hand){
+ let total=0;
+ let aces=0;
+
+ hand.forEach(card=>{
+  total+=cardValue(card);
+  if(card.rank==="A")aces++;
+ });
+
+ while(total>21&&aces>0){
+  total-=10;
+  aces--;
+ }
+
+ return total;
+}
+
+function renderHand(elementId,hand,hideSecond=false){
+ const el=document.getElementById(elementId);
+ el.innerHTML="";
+
+ hand.forEach((card,index)=>{
+  const div=document.createElement("div");
+  div.className="playing-card";
+
+  if(hideSecond&&index===1){
+   div.classList.add("hidden-card");
+   div.textContent="♛";
+  }else{
+   if(card.suit==="♥"||card.suit==="♦")div.classList.add("red");
+   div.textContent=card.rank+card.suit;
+  }
+
+  el.appendChild(div);
+ });
+}
+
+function updateBlackjackDisplay(revealDealer=false){
+ if(!blackjack)return;
+
+ renderHand("playerCards",blackjack.player);
+ renderHand("dealerCards",blackjack.dealer,!revealDealer&&blackjack.active);
+
+ document.getElementById("playerScore").textContent=
+  handValue(blackjack.player);
+
+ document.getElementById("dealerScore").textContent=
+  revealDealer?handValue(blackjack.dealer):"?";
+}
+
+function startBlackjack(){
+ if(blackjack&&blackjack.active)return;
+
+ const bet=Math.floor(Number(document.getElementById("blackjackBet").value));
+
+ if(!Number.isSafeInteger(bet)||bet<1){
+  showModal("⚠️","Неверная ставка","Введи целое число от 1 монеты.");
+  return;
+ }
+
+ if(bet>balance){
+  showModal("⛔","Недостаточно монет","Попробуй уменьшить ставку.");
+  return;
+ }
+
+ balance-=bet;
+ updateBalance();
+
+ const deck=createDeck();
+
+ blackjack={
+  bet,
+  deck,
+  player:[deck.pop(),deck.pop()],
+  dealer:[deck.pop(),deck.pop()],
+  active:true
+ };
+
+ document.getElementById("blackjackStart").disabled=true;
+ document.getElementById("blackjackHit").disabled=false;
+ document.getElementById("blackjackStand").disabled=false;
+ document.getElementById("blackjackStatus").textContent="Твой ход. Добирай карту или остановись.";
+
+ updateBlackjackDisplay(false);
+
+ const playerNatural=handValue(blackjack.player)===21;
+ const dealerNatural=handValue(blackjack.dealer)===21;
+
+ if(playerNatural||dealerNatural){
+  finishBlackjack();
+ }
+}
+
+function hitBlackjack(){
+ if(!blackjack||!blackjack.active)return;
+
+ blackjack.player.push(blackjack.deck.pop());
+ updateBlackjackDisplay(false);
+
+ const score=handValue(blackjack.player);
+
+ if(score>=21){
+  finishBlackjack();
+ }else{
+  document.getElementById("blackjackStatus").textContent=
+   "У тебя "+score+" очков. Твой ход.";
+ }
+}
+
+function standBlackjack(){
+ if(!blackjack||!blackjack.active)return;
+
+ while(handValue(blackjack.dealer)<17){
+  blackjack.dealer.push(blackjack.deck.pop());
+ }
+
+ finishBlackjack();
+}
+
+function finishBlackjack(){
+ if(!blackjack||!blackjack.active)return;
+
+ blackjack.active=false;
+
+ const playerScore=handValue(blackjack.player);
+ const dealerScore=handValue(blackjack.dealer);
+
+ const playerNatural=blackjack.player.length===2&&playerScore===21;
+ const dealerNatural=blackjack.dealer.length===2&&dealerScore===21;
+
+ let payout=0;
+ let message="";
+
+ if(playerScore>21){
+  message="Перебор! Ты проиграл.";
+ }else if(dealerScore>21){
+  payout=blackjack.bet*2;
+  message="У дилера перебор! Ты выиграл.";
+ }else if(playerNatural&&!dealerNatural){
+  payout=Math.floor(blackjack.bet*2.5);
+  message="Блэкджек! Выплата 2,5x.";
+ }else if(playerScore>dealerScore){
+  payout=blackjack.bet*2;
+  message="Ты победил!";
+ }else if(playerScore===dealerScore){
+  payout=blackjack.bet;
+  message="Ничья! Ставка возвращена.";
+ }else{
+  message="Дилер победил. Попробуй ещё раз.";
+ }
+
+ balance+=payout;
+ updateBalance();
+ updateBlackjackDisplay(true);
+
+ document.getElementById("blackjackStatus").textContent=
+  message+(payout>0?" Выплата: "+formatCoins(payout)+" монет.":"");
+
+ document.getElementById("blackjackStart").disabled=false;
+ document.getElementById("blackjackHit").disabled=true;
+ document.getElementById("blackjackStand").disabled=true;
+}
+
+/* =========================
+   ОБЩИЕ ОКНА И ПЕРЕХОДЫ
+========================= */
+
+function play(name){
+ if(name==="Мины"){
+  showPage("mines");
+  return;
+ }
+
+ if(name==="Ракета"){
+  showPage("rocket");
+  return;
+ }
+
+ if(name==="Апгрейд"){
+  if(!inventory.length){
+   showModal("⚡","Нет предметов","Сначала открой кейс и получи предмет для улучшения.");
+   return;
+  }
+  openUpgrade(0);
+  return;
+ }
+
+ if(name==="Блэкджек"){
+  showPage("blackjack");
+  return;
+ }
+}
+
+function showModal(art,title,text){
+ const modal=document.getElementById("modal");
+ const modalArt=document.getElementById("modalArt");
+
+ modalArt.classList.remove("rolling");
+ modalArt.textContent=art;
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalText").textContent=text;
+ modal.style.display="flex";
+}
+
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+
+/* Закрытие модального окна по нажатию на фон */
+document.getElementById("modal").addEventListener("click",event=>{
+ if(event.target.id==="modal")closeModal();
+});
+
+/* =========================
+   ЗАПУСК
+========================= */
+
+normalizeInventory();
+renderCases();
+renderInventory();
+updateBalance();
+
+</script>
+</body>
+</html>
